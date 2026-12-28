@@ -15,6 +15,8 @@ import os
 
 import requests
 import yaml
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 SOURCE = "huggingface/ai-deadlines"
 
@@ -30,6 +32,25 @@ HTTP_HEADERS = {"User-Agent": "awesome-conference-dates/ai-deadlines-parser"}
 
 HTTP_TIMEOUT = 30
 
+RETRY_POLICY = Retry(
+    total=5,
+    backoff_factor=2,
+    status_forcelist=(429, 500, 502, 503, 504),
+    allowed_methods=("GET",),
+    respect_retry_after_header=True,
+)
+
+
+def _build_session():
+    session = requests.Session()
+    adapter = HTTPAdapter(max_retries=RETRY_POLICY)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
+
+
+SESSION = _build_session()
+
 
 def _list_conference_files():
     """Return the list of raw download URLs for every conference YAML file."""
@@ -38,7 +59,7 @@ def _list_conference_files():
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    resp = requests.get(CONTENTS_API_URL, headers=headers, timeout=HTTP_TIMEOUT)
+    resp = SESSION.get(CONTENTS_API_URL, headers=headers, timeout=HTTP_TIMEOUT)
     resp.raise_for_status()
     entries = resp.json()
     urls = [
@@ -58,7 +79,7 @@ def _list_conference_files():
 
 def _fetch_yaml(url):
     """Fetch and parse a single YAML file into a list of entries."""
-    resp = requests.get(url, headers=HTTP_HEADERS, timeout=HTTP_TIMEOUT)
+    resp = SESSION.get(url, headers=HTTP_HEADERS, timeout=HTTP_TIMEOUT)
     resp.raise_for_status()
     data = yaml.safe_load(resp.text)
     # Each file is expected to be a list of conference-year entries.
