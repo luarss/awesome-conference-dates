@@ -1,5 +1,13 @@
 # 📅 Awesome Conference Dates
 
+> [!WARNING]
+> **This project is archived and no longer maintained.** The ICS feed below is frozen at its last update (2026-12-28) and will go stale.
+>
+> Use these maintained feeds instead:
+> - **AI conferences:** [Hugging Face `ai-deadlines`](https://github.com/huggingface/ai-deadlines)
+> - **EDA / architecture:** [`ccfddl/ccf-deadlines`](https://github.com/ccfddl/ccf-deadlines) (iCal subscription)
+> - **VLSI / circuits:** [Conf_Deadline_Tracker](https://github.com/chennakeshavadasa/Conf_Deadline_Tracker)
+
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
